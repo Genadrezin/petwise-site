@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Pet Wise Resort · Day Care, Hotel, Banho e Tosa em Curitiba</title>
+  <meta name="description" content="Pet Wise Resort, Ecoville, Curitiba. Day care e hotel canino, banho e tosa para cães e gatos e consultório veterinário. Solicite um orçamento pelo WhatsApp.">
+  <meta name="theme-color" content="#0c1f47">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,600;1,9..144,300;1,9..144,400&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=8">
+</head>
+<body>
+
+  <!-- Preloader -->
+  <div class="loader" id="loader" aria-hidden="true">
+    <div class="loader__mark">Pet Wise <span>Resort</span></div>
+    <div class="loader__bar"><i id="loaderBar"></i></div>
+    <div class="loader__pct" id="loaderPct">0%</div>
+  </div>
+
+  <header class="nav" id="nav">
+    <a href="#topo" class="nav__brand" aria-label="Pet Wise Resort, início">Pet Wise <span>Resort</span></a>
+    <nav class="nav__links" aria-label="Seções">
+      <a href="#servicos">Serviços</a>
+      <a href="#sobre">Sobre</a>
+      <a href="#experiencia">Experiência</a>
+      <a href="#depoimentos">Depoimentos</a>
+      <a href="#premios">Reconhecimento</a>
+    </nav>
+    <a class="btn btn--sm js-wa" data-msg="Olá, Pet Wise! Gostaria de um orçamento." href="#contato">Orçamento</a>
+    <button class="nav__burger" id="burger" aria-label="Abrir menu" aria-expanded="false"><i></i><i></i></button>
+  </header>
+  <div class="mmenu" id="mmenu" aria-hidden="true">
+    <a href="#servicos">Serviços</a>
+    <a href="#sobre">Sobre</a>
+    <a href="#experiencia">Experiência</a>
+    <a href="#depoimentos">Depoimentos</a>
+    <a href="#premios">Reconhecimento</a>
+    <a href="#contato">Contato</a>
+  </div>
+
+  <main id="topo">
+
+    <!-- ============ HERO / JORNADA (canvas + frames) ============ -->
+    <section class="journey" id="journey" aria-label="Entre na Pet Wise">
+      <div class="journey__stage">
+        <canvas id="journeyCanvas" aria-hidden="true"></canvas>
+        <div class="journey__shade"></div>
+        <!-- portas de entrada -->
+        <div class="doors" aria-hidden="true"><div class="doors__l"></div><div class="doors__r"></div></div>
+
+        <div class="chapter chapter--intro" data-from="0" data-to="0.08">
+          <p class="eyebrow">Ecoville · Curitiba · desde 2019</p>
+          <h1 class="display">Um resort onde<br><em>seu cão é hóspede.</em></h1>
+          <p class="lead">Day care, hotel canino, banho e tosa e consultório veterinário em um só endereço.</p>
+          <div class="scrollcue"><span>Role para entrar</span><i></i></div>
+        </div>
+
+        <div class="chapter chapter--left" data-from="0.10" data-to="0.23">
+          <p class="eyebrow"><span class="num">01</span> Recepção</p>
+          <h2 class="h2">A porta de entrada<br>de uma rotina feliz.</h2>
+          <p>É aqui que cada tutor é recebido pelo nome e cada cão chega para o seu dia de resort.</p>
+        </div>
+
+        <div class="chapter chapter--right" data-from="0.27" data-to="0.41">
+          <p class="eyebrow"><span class="num">02</span> Banho &amp; Tosa</p>
+          <h2 class="h2">Banho e tosa completos<br><em>para cães e gatos.</em></h2>
+          <p>Especialistas em trimming, cuidado em cada detalhe e o tempo que o seu pet precisa.</p>
+        </div>
+
+        <div class="chapter chapter--left" data-from="0.44" data-to="0.58">
+          <p class="eyebrow"><span class="num">03</span> A anfitriã de quatro patas</p>
+          <h2 class="h2">Siga a border collie<br><em>da casa.</em></h2>
+          <p>Ela conhece cada canto do resort e mostra o caminho até o gramado.</p>
+        </div>
+
+        <div class="chapter chapter--right" data-from="0.68" data-to="1.01">
+          <p class="eyebrow"><span class="num">04</span> Day Care</p>
+          <h2 class="h2">Gramado, sol, amigos<br><em>e monitores atentos.</em></h2>
+          <p>Uma creche ampla, com área coberta para os dias de chuva, onde cães de todos os portes brincam juntos.</p>
+          <a class="btn js-wa" data-msg="Olá! Quero saber mais sobre o Day Care da Pet Wise." href="#contato">Agendar uma visita</a>
+        </div>
+
+        <div class="journey__progress" aria-hidden="true">
+          <span>Recepção</span><span>Banho &amp; Tosa</span><span>Day Care</span>
+          <i id="journeyBar"></i>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SERVIÇOS ============ -->
+    <section class="services section" id="servicos">
+      <div class="wrap">
+        <header class="sec-head">
+          <p class="eyebrow reveal">Serviços</p>
+          <h2 class="h1 split">Tudo o que o seu pet precisa,<br><em>sob o mesmo teto.</em></h2>
+        </header>
+
+        <ol class="svc">
+          <li class="svc__item" data-img="assets/img/creche-1.webp">
+            <span class="svc__num">01</span>
+            <div class="svc__body">
+              <h3>Day Care</h3>
+              <p>Creche canina com gramado amplo, monitores e área coberta para dias chuvosos. Socialização, gasto de energia e muita brincadeira.</p>
+            </div>
+            <a class="svc__cta js-wa" data-msg="Olá! Quero um orçamento de Day Care." href="#contato" aria-label="Orçamento de Day Care">Orçamento <span>→</span></a>
+          </li>
+          <li class="svc__item" data-img="assets/img/hotel.webp">
+            <span class="svc__num">02</span>
+            <div class="svc__body">
+              <h3>Hotel canino</h3>
+              <p>Hospedagem para quando você viaja: rotina de creche durante o dia e descanso confortável à noite.</p>
+            </div>
+            <a class="svc__cta js-wa" data-msg="Olá! Quero um orçamento de hospedagem (hotel canino)." href="#contato" aria-label="Orçamento de hotel canino">Orçamento <span>→</span></a>
+          </li>
+          <li class="svc__item" data-img="assets/img/banho.webp">
+            <span class="svc__num">03</span>
+            <div class="svc__body">
+              <h3>Banho &amp; Tosa</h3>
+              <p>Banho e tosa completos para cães e gatos, com especialistas em trimming.</p>
+            </div>
+            <a class="svc__cta js-wa" data-msg="Olá! Quero agendar banho e tosa." href="#contato" aria-label="Agendar banho e tosa">Agendar <span>→</span></a>
+          </li>
+          <li class="svc__item" data-img="assets/img/vet.webp">
+            <span class="svc__num">04</span>
+            <div class="svc__body">
+              <h3>Consultório veterinário</h3>
+              <p>Atendimento veterinário dentro do resort, para cuidar da saúde de quem você ama.</p>
+            </div>
+            <a class="svc__cta js-wa" data-msg="Olá! Gostaria de informações sobre o consultório veterinário." href="#contato" aria-label="Informações do consultório veterinário">Saber mais <span>→</span></a>
+          </li>
+          <li class="svc__item" data-img="assets/img/creche-2.webp">
+            <span class="svc__num">05</span>
+            <div class="svc__body">
+              <h3>Leva &amp; Traz</h3>
+              <p>Transporte em veículo climatizado: buscamos e levamos o seu pet com segurança.</p>
+            </div>
+            <a class="svc__cta js-wa" data-msg="Olá! Quero saber sobre o Leva e Traz." href="#contato" aria-label="Informações do Leva e Traz">Saber mais <span>→</span></a>
+          </li>
+          <li class="svc__item" data-img="assets/img/tosa.webp">
+            <span class="svc__num">06</span>
+            <div class="svc__body">
+              <h3>Pet Store</h3>
+              <p>Loja no próprio resort, com estacionamento amplo para você resolver tudo de uma vez.</p>
+            </div>
+            <a class="svc__cta js-wa" data-msg="Olá! Gostaria de informações sobre a loja." href="#contato" aria-label="Informações da loja">Saber mais <span>→</span></a>
+          </li>
+        </ol>
+        <div class="svc__float" aria-hidden="true"><img alt="" id="svcFloatImg" src="assets/img/creche-1.webp" decoding="async"></div>
+      </div>
+    </section>
+
+    <!-- ============ SOBRE ============ -->
+    <section class="about section" id="sobre">
+      <div class="wrap about__grid">
+        <figure class="about__media">
+          <div class="iris" data-iris>
+            <img src="assets/img/camila-adestrando.webp" alt="Camila, dona da Pet Wise, adestrando sua border collie no gramado do resort (imagem gerada por IA)" loading="lazy">
+          </div>
+          <figcaption class="ai-note">Imagem ilustrativa gerada por IA</figcaption>
+        </figure>
+        <div class="about__text">
+          <p class="eyebrow reveal">Sobre a Pet Wise</p>
+          <h2 class="h1 split">Criada em 2019 para dar <em>qualidade de vida</em> a famílias e animais.</h2>
+          <p class="reveal">A Pet Wise Resort nasceu em julho de 2019 com uma ideia simples: o pet também merece um lugar pensado para ele. Hoje é um resort completo no coração do Ecoville, às margens da BR-277, pertinho do Parque Barigui.</p>
+          <p class="reveal">À frente de tudo está a Camila, a "tia Cami" dos alunos da creche, que divide os dias no resort com a sua border collie ruiva, presença garantida no gramado e no nosso Instagram.</p>
+          <dl class="facts">
+            <div class="reveal"><dt data-count="2019">2019</dt><dd>ano de fundação</dd></div>
+            <div class="reveal"><dt>Ecoville</dt><dd>BR-277, perto do Parque Barigui</dd></div>
+            <div class="reveal"><dt>Cães &amp; gatos</dt><dd>banho e tosa para os dois</dd></div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ EXPERIÊNCIA / PORTFÓLIO CONCEITUAL ============ -->
+    <section class="exp" id="experiencia">
+      <div class="wrap exp__intro">
+        <p class="eyebrow reveal">Experiência de atendimento</p>
+        <h2 class="h1 split">Um dia na Pet Wise,<br><em>do primeiro latido ao último cochilo.</em></h2>
+      </div>
+
+      <div class="exp__steps wrap">
+        <article class="step reveal"><span>01</span><h3>Fale com a gente</h3><p>Pelo WhatsApp você tira dúvidas, conhece os serviços e agenda o primeiro dia.</p></article>
+        <article class="step reveal"><span>02</span><h3>Adaptação</h3><p>Na creche, o primeiro passo é a adaptação, para o seu cão se sentir em casa com a turma.</p></article>
+        <article class="step reveal"><span>03</span><h3>Dia de resort</h3><p>Brincadeiras no gramado com monitores, área coberta na chuva, banho e tosa quando você quiser.</p></article>
+        <article class="step reveal"><span>04</span><h3>Pós-creche</h3><p>Seu pet volta para casa feliz e cansado. O famoso "pós-creche" é a melhor parte.</p></article>
+      </div>
+
+      <div class="gallery" id="gallery">
+        <div class="gallery__track" id="galleryTrack">
+          <figure class="gcard">
+            <div class="gcard__frame"><img src="assets/img/banho.webp" alt="Border collie ruiva espumando na banheira de banho (conceito gerado por IA)" loading="lazy"></div>
+            <figcaption><b>Banho</b> espuma, água morna e paciência</figcaption>
+          </figure>
+          <figure class="gcard">
+            <div class="gcard__frame"><img src="assets/img/tosa.webp" alt="Golden retriever sendo escovado na mesa de tosa (conceito gerado por IA)" loading="lazy"></div>
+            <figcaption><b>Tosa</b> escova, tesoura e trimming</figcaption>
+          </figure>
+          <figure class="gcard">
+            <div class="gcard__frame"><img src="assets/img/toalha.webp" alt="Shih tzu enrolado em toalha azul após o banho (conceito gerado por IA)" loading="lazy"></div>
+            <figcaption><b>Depois do banho</b> cheiroso e pronto para voltar</figcaption>
+          </figure>
+          <figure class="gcard">
+            <div class="gcard__frame"><img src="assets/img/creche-1.webp" alt="Cães de várias raças brincando no gramado da creche (conceito gerado por IA)" loading="lazy"></div>
+            <figcaption><b>Day Care</b> turma grande, gramado amplo</figcaption>
+          </figure>
+          <figure class="gcard">
+            <div class="gcard__frame"><img src="assets/img/creche-2.webp" alt="Monitor de camiseta cinza com cães no gramado (conceito gerado por IA)" loading="lazy"></div>
+            <figcaption><b>Monitores</b> olhar atento o dia todo</figcaption>
+          </figure>
+          <figure class="gcard">
+            <div class="gcard__frame"><img src="assets/img/vet.webp" alt="Labrador chocolate em consulta veterinária (conceito gerado por IA)" loading="lazy"></div>
+            <figcaption><b>Veterinária</b> saúde em primeiro lugar</figcaption>
+          </figure>
+          <figure class="gcard">
+            <div class="gcard__frame"><img src="assets/img/hotel.webp" alt="Cães dormindo lado a lado em caminhas após a creche (conceito gerado por IA)" loading="lazy"></div>
+            <figcaption><b>Pós-creche</b> o cochilo mais merecido</figcaption>
+          </figure>
+        </div>
+        <p class="ai-note ai-note--gallery">Portfólio conceitual: imagens geradas por inteligência artificial, meramente ilustrativas. Não retratam clientes nem trabalhos reais.</p>
+      </div>
+    </section>
+
+    <!-- ============ DEPOIMENTOS ============ -->
+    <section class="quotes section" id="depoimentos">
+      <div class="wrap">
+        <header class="sec-head">
+          <p class="eyebrow reveal">Depoimentos reais</p>
+          <h2 class="h1 split">Quem confia, <em>indica.</em></h2>
+        </header>
+        <div class="quotes__grid">
+          <!-- PREENCHER: copiar textos reais do destaque "Eles Indicam"/"Nos avalie!" do Instagram ou das avaliações do Google. Não inventar. -->
+          <blockquote class="quote quote--todo reveal">
+            <p>[Depoimento real 1: copiar do destaque "Eles Indicam" do Instagram ou das avaliações do Google]</p>
+            <footer>[Nome do tutor] · [nome do pet]</footer>
+          </blockquote>
+          <blockquote class="quote quote--todo reveal">
+            <p>[Depoimento real 2]</p>
+            <footer>[Nome do tutor] · [nome do pet]</footer>
+          </blockquote>
+          <blockquote class="quote quote--todo reveal">
+            <p>[Depoimento real 3]</p>
+            <footer>[Nome do tutor] · [nome do pet]</footer>
+          </blockquote>
+        </div>
+        <a class="link-arrow reveal" href="https://www.instagram.com/petwiseresort/" target="_blank" rel="noopener">Veja mais no Instagram <span>→</span></a>
+      </div>
+    </section>
+
+    <!-- ============ PRÊMIOS / RECONHECIMENTO ============ -->
+    <section class="awards section" id="premios">
+      <div class="wrap">
+        <header class="sec-head">
+          <p class="eyebrow reveal">Prêmios &amp; reconhecimento</p>
+          <h2 class="h1 split">Reconhecida por quem <em>entende de cão.</em></h2>
+        </header>
+        <ul class="awards__list">
+          <li class="reveal">
+            <span class="awards__year">Parceria</span>
+            <span class="awards__name">Parceira da CWBGolden, Associação Curitiba de Golden Retriever</span>
+            <span class="awards__note">benefícios a associados</span>
+          </li>
+          <!-- PREENCHER: prêmios e matérias reais do destaque "Na mídia" do Instagram. Não inventar. -->
+          <li class="reveal awards--todo">
+            <span class="awards__year">[ano]</span>
+            <span class="awards__name">[Prêmio ou matéria real: ver destaque "Na mídia" do Instagram]</span>
+            <span class="awards__note">[veículo]</span>
+          </li>
+          <li class="reveal awards--todo">
+            <span class="awards__year">[ano]</span>
+            <span class="awards__name">[Prêmio ou matéria real]</span>
+            <span class="awards__note">[veículo]</span>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============ CTA FINAL ============ -->
+    <section class="cta" id="contato">
+      <div class="cta__bg"><img src="assets/img/creche-1.webp" alt="" aria-hidden="true" loading="lazy"></div>
+      <div class="cta__iris" aria-hidden="true"></div>
+      <div class="wrap cta__inner">
+        <p class="eyebrow">Orçamento sem compromisso</p>
+        <h2 class="display split">Reserve o próximo<br><em>dia de resort.</em></h2>
+        <form class="cta__form" id="quoteForm" novalidate>
+          <label>Serviço
+            <select name="servico">
+              <option>Day Care</option>
+              <option>Hotel canino</option>
+              <option>Banho &amp; Tosa</option>
+              <option>Consultório veterinário</option>
+              <option>Leva &amp; Traz</option>
+            </select>
+          </label>
+          <label>Nome do pet <input name="pet" type="text" placeholder="Ex.: Thor" autocomplete="off"></label>
+          <label>Porte
+            <select name="porte"><option>Pequeno</option><option>Médio</option><option>Grande</option><option>Gigante</option></select>
+          </label>
+          <button class="btn btn--lg" type="submit">Pedir orçamento pelo WhatsApp</button>
+        </form>
+        <p class="cta__phone">WhatsApp <a class="js-wa js-wa-label" data-msg="Olá, Pet Wise! Gostaria de um orçamento." href="#contato">(41) 3078-8295</a></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot__grid">
+      <div>
+        <div class="foot__brand">Pet Wise <span>Resort</span></div>
+        <p>Resort pet · Day Care e Hotel Canino · Banho e Tosa para cães e gatos · Consultório Veterinário</p>
+      </div>
+      <div>
+        <h4>Endereço</h4>
+        <p>Rodovia BR-277 (Curitiba–Ponta Grossa), 2017<br>Ecoville · Curitiba · PR · CEP 82305-100</p>
+        <a class="link-arrow" href="https://www.google.com/maps/search/?api=1&query=Pet+Wise+Resort+BR-277+2017+Curitiba" target="_blank" rel="noopener">Como chegar <span>→</span></a>
+      </div>
+      <div>
+        <h4>Redes</h4>
+        <p><a href="https://www.instagram.com/petwiseresort/" target="_blank" rel="noopener">Instagram @petwiseresort</a><br>
+           <a href="https://www.facebook.com/petwisecwb/" target="_blank" rel="noopener">Facebook /petwisecwb</a><br>
+           <a class="js-wa" data-msg="Olá, Pet Wise!" href="#contato">WhatsApp (41) 3078-8295</a></p>
+      </div>
+    </div>
+    <div class="wrap foot__legal">
+      <span>© <span id="year"></span> Pet Wise Resort</span>
+      <span>Imagens do projeto conceitual e da jornada em vídeo geradas por IA.</span>
+    </div>
+  </footer>
+
+  <a class="wa-float js-wa" data-msg="Olá, Pet Wise! Gostaria de um orçamento." href="#contato" aria-label="Falar no WhatsApp">
+    <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M16 3C9 3 3.3 8.6 3.3 15.6c0 2.3.6 4.5 1.8 6.4L3 29l7.2-2c1.8 1 3.8 1.5 5.8 1.5 7 0 12.7-5.6 12.7-12.6S23 3 16 3zm0 23.2c-1.8 0-3.6-.5-5.2-1.4l-.4-.2-4.3 1.1 1.2-4.1-.3-.4c-1-1.6-1.5-3.5-1.5-5.4C5.5 9.9 10.2 5.3 16 5.3s10.5 4.6 10.5 10.3S21.8 26.2 16 26.2zm5.8-7.7c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.2-1.3-.5-2.5-1.6-.9-.8-1.6-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.5-.6c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.6 0-.2-.7-1.7-1-2.3-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.7s1.2 3.2 1.4 3.4c.2.2 2.4 3.6 5.7 5 .8.3 1.4.5 1.9.7.8.3 1.5.2 2.1.1.6-.1 1.9-.8 2.2-1.5.3-.7.3-1.3.2-1.5-.1-.1-.3-.2-.6-.3z"/></svg>
+  </a>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+  <script src="js/main.js?v=7"></script>
+</body>
+</html>
