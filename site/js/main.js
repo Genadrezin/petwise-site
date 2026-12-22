@@ -15,7 +15,10 @@
      alinhadas ao vídeo: aparecem quando a câmera para. */
   const FRAME_COUNT = 726;
   const FRAME_FPS = 24;
-  const PLAYBACK = 1.5; // velocidade da câmera entre paradas (1 = tempo real do vídeo)
+  // Velocidade de cada trecho entre paradas (1 = tempo real do vídeo). O primeiro é a referência: ali
+  // a câmera do vídeo anda devagar. Nos outros ela anda até 3 vezes mais rápido dentro da própria
+  // imagem, então o mesmo 1,5 parecia acelerado.
+  const PLAYBACK = [1.5, 1.2, 1, .9, 1, 1.2];
   // celular em pé ou deitado
   const phone = window.matchMedia('(max-width: 767px), (pointer: coarse) and (max-height: 500px)').matches;
   // o recorte vertical cobre telas de até 3:4; acima disso, só o quadro inteiro serve
@@ -496,12 +499,16 @@
       }
       run(i, from, to);
     }
+    const easeFirst = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+    // arranca e freia em 1/4 do tempo e mantém velocidade constante no meio, sem pico
+    const easeSteady = t => t < .25 ? t * t / .375 : t > .75 ? 1 - (1 - t) * (1 - t) / .375 : (t - .125) / .75;
     function run(i, from, to) {
       // duração proporcional ao trecho de vídeo (FRAME_FPS quadros/s, acelerado por PLAYBACK)
       const secs = Math.abs(to - from) / jLen() * (FRAME_COUNT - 1) / FRAME_FPS;
-      const duration = reduced ? 0 : Math.min(5, Math.max(.9, secs / PLAYBACK));
+      const leg = Math.min(PLAYBACK.length - 1, to > from ? Math.max(0, i - 1) : i);
+      const duration = reduced ? 0 : Math.min(6, Math.max(.9, secs / PLAYBACK[leg]));
       lenis.scrollTo(to, { duration, immediate: reduced, lock: true, force: true,
-        easing: t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2,
+        easing: leg === 0 ? easeFirst : easeSteady,
         onComplete: arrive });
       // rede de segurança: nunca deixa a jornada travada se o onComplete não vier
       clearTimeout(safety);
