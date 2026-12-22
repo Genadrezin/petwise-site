@@ -9,26 +9,23 @@
   const WHATSAPP_NUMBER = '554130788295';
   /* Hero v2 (jornada da Zooey): hero_previa_completa.mp4, 726 quadros a 24 fps (30,25 s).
      Todos os quadros, na taxa nativa: a versão a 12 fps parecia travada.
-     Desktop: frames24/f_001..f_726 (1280 px, ~16,6 MB).
-     Celular, abertura adaptativa: abre sempre com frames24/l/ (640 px, um quadro a cada dois, ~3 MB)
-     e só troca por frames24/m/ (854 px, todos os quadros, ~10,4 MB) quando a rede é boa e o aparelho tem memória (fastNetwork, roomyDevice). */
+     Computador e celular deitado: frames24/f_001..f_726 (1280x720, ~16,6 MB).
+     Celular em pé: frames24/p/, os mesmos quadros na altura total do vídeo (720 px), só com a faixa
+     que cabe na tela (540 px de largura, ~14 MB). s_NNN são as cenas originais em alta resolução,
+     alinhadas ao vídeo: aparecem quando a câmera para. */
   const FRAME_COUNT = 726;
   const FRAME_FPS = 24;
   const PLAYBACK = 1.5; // velocidade da câmera entre paradas (1 = tempo real do vídeo)
   // celular em pé ou deitado
   const phone = window.matchMedia('(max-width: 767px), (pointer: coarse) and (max-height: 500px)').matches;
-  let frameStep = phone ? 2 : 1; // intervalo entre os quadros em uso
-  const framePath = (i, dir) => `assets/frames24/${dir}f_${String(i + 1).padStart(3, '0')}.webp`;
-  // Só Chrome, Edge e Samsung Internet informam a rede; iPhone e Firefox ficam na versão leve.
-  // O navegador limita downlink a 10 Mbps, então 9 ou mais significa "perto do teto".
-  const fastNetwork = () => {
-    const c = navigator.connection;
-    return !!c && c.effectiveType === '4g' && c.downlink >= 9 && !c.saveData;
-  };
-  // Os 726 quadros completos abertos passam de 1 GB de memória: só para aparelhos com 8 GB ou mais.
-  // deviceMemory só existe em HTTPS (e localhost); sem ele, fica a versão leve.
-  const roomyDevice = () => navigator.deviceMemory >= 8;
-  const POSTER_SRC = phone ? 'assets/img/hero-poster-m.webp' : 'assets/img/hero-poster.webp'; // cena1
+  // o recorte vertical cobre telas de até 3:4; acima disso, só o quadro inteiro serve
+  const fitsPortrait = () => phone && window.innerWidth / window.innerHeight <= .75;
+  let portrait = fitsPortrait();
+  const pad = i => String(i + 1).padStart(3, '0');
+  const framePath = i => `assets/frames24/${portrait ? 'p/' : ''}f_${pad(i)}.webp`;
+  const stillPath = i => `assets/frames24/p/s_${pad(i)}.webp`;
+  const STILL_FRAMES = [0, 242, 362, 484, 724]; // paradas que têm cena original
+  const POSTER_SRC = portrait ? stillPath(0) : phone ? 'assets/img/hero-poster-m.webp' : 'assets/img/hero-poster.webp'; // cena1
 
   gsap.registerPlugin(ScrollTrigger);
   ScrollTrigger.config({ ignoreMobileResize: true });
@@ -102,7 +99,7 @@
   /* ---------- canvas: sequência de quadros ---------- */
   const canvas = document.getElementById('journeyCanvas');
   const ctx = canvas.getContext('2d');
-  let frames = new Array(FRAME_COUNT);
+  const frames = new Array(FRAME_COUNT);
   const state = { frame: 0 };
   let lastDrawn = -1;
 
@@ -113,23 +110,24 @@
     if (w === canvas.width && h === canvas.height && lastDrawn !== -1) return;
     canvas.width = w;
     canvas.height = h;
+    ctx.imageSmoothingQuality = 'high'; // redimensionar o canvas zera esta opção
     lastDrawn = -1;
     draw();
   }
   function nearestLoaded(i) {
     for (let d = 0; d < FRAME_COUNT; d++) {
-      if (frames[i - d] && frames[i - d].complete && frames[i - d].naturalWidth) return frames[i - d];
-      if (frames[i + d] && frames[i + d].complete && frames[i + d].naturalWidth) return frames[i + d];
+      if (ready(frames[i - d])) return frames[i - d];
+      if (ready(frames[i + d])) return frames[i + d];
     }
     return null;
   }
   // Desenha o quadro fracionário: quando a posição cai entre dois quadros, o seguinte
   // entra por cima com opacidade proporcional. Isso preenche os intervalos entre os
-  // quadros do vídeo e a tela roda na taxa do monitor sem "degraus".
+  // 24 quadros/s do vídeo e a tela roda na taxa do monitor sem "degraus".
   let lastF = -1;
   function paint(img, alpha) {
     const cw = canvas.width, ch = canvas.height;
-    const ir = img.naturalWidth / img.naturalHeight, cr = cw / ch;
+    const ir = (img.naturalWidth || img.width) / (img.naturalHeight || img.height), cr = cw / ch;
     let w, h;
     if (cr > ir) { w = cw; h = cw / ir; } else { h = ch; w = ch * ir; }
     // no mobile, enquadra um pouco à direita (onde a ação acontece)
@@ -137,7 +135,8 @@
     ctx.globalAlpha = alpha;
     ctx.drawImage(img, (cw - w) * focusX, (ch - h) / 2, w, h);
   }
-  const ready = img => img && img.complete && img.naturalWidth;
+  // <img> carregado ou ImageBitmap aberto (fechado, a largura vira 0)
+  const ready = img => img && ('complete' in img ? img.complete && img.naturalWidth : img.width);
   // poster (cena1): aparece enquanto os quadros carregam e é a única imagem com movimento reduzido
   const poster = new Image();
   poster.decoding = 'async';
@@ -146,13 +145,19 @@
   function draw() {
     const f = Math.max(0, Math.min(FRAME_COUNT - 1, state.frame));
     if (lastDrawn !== -1 && Math.abs(f - lastF) < 0.01) return;
-    const i0 = Math.floor(f / frameStep) * frameStep, t = (f - i0) / frameStep;
-    const a = ready(frames[i0]) ? frames[i0] : (nearestLoaded(i0) || (ready(poster) ? poster : null));
+    const i0 = Math.floor(f), t = f - i0;
+    const a = ready(frames[i0]) ? frames[i0] : (nearestLoaded(i0) || (ready(bridge) ? bridge : ready(poster) ? poster : null));
     if (!a) return;
     paint(a, 1);
-    const b = frames[i0 + frameStep];
+    const b = frames[i0 + 1];
     if (t > 0.02 && ready(b)) paint(b, t);
+    // perto da parada, a cena original em alta resolução entra por cima
+    if (portrait) for (const k of STILL_FRAMES) {
+      const near = 1 - Math.abs(f - k) / 3;
+      if (near > 0 && ready(stills[k])) paint(stills[k], Math.min(1, near * 1.05));
+    }
     ctx.globalAlpha = 1;
+    if (phone) decodeWindow();
     lastF = f;
     lastDrawn = i0;
   }
@@ -160,12 +165,10 @@
   /* ---------- preload ---------- */
   const bar = document.getElementById('loaderBar');
   const pct = document.getElementById('loaderPct');
-  // No desktop a jornada abre com todos os quadros carregados e decodificados. No celular abre
-  // quando o primeiro trecho (até a parada do quadro 108) chegou; o resto baixa em seguida.
+  // No computador a jornada abre com todos os quadros carregados. No celular abre quando o primeiro
+  // trecho (até a parada do quadro 108) chegou; o resto baixa em seguida.
   // Em conexões lentas abre após 9 s, e cada trecho espera os seus quadros (goTo).
   const START_AT = phone ? 110 : FRAME_COUNT;
-  const FRAMES_TOTAL = Math.ceil(FRAME_COUNT / frameStep);
-  let animating = false; // a câmera está andando entre duas paradas
   let loaded = 0, started = false, framesPaused = false;
   const done = new Uint8Array(FRAME_COUNT);
   let head = 0; // quadros carregados em sequência a partir do primeiro
@@ -176,25 +179,19 @@
   function onFrameLoad(i) {
     loaded++;
     done[i] = 1;
-    while (head < FRAME_COUNT && done[head]) head += frameStep;
+    while (head < FRAME_COUNT && done[head]) head++;
     if (!started) setPct(Math.min(100, Math.round((head / START_AT) * 100)));
     if (loaded === 1) sizeCanvas();
+    if (phone) decodeWindow(true);
     // um quadro perto da posição atual chegou: redesenha
-    if (Math.abs(i - state.frame) <= frameStep) { lastDrawn = -1; draw(); }
-    if (head >= START_AT || loaded === FRAMES_TOTAL) start();
-    if (loaded === FRAMES_TOTAL) upgradeFrames();
-  }
-  if (reduced) {
-    // movimento reduzido: só o poster estático, sem baixar a sequência
-    const go = () => { setPct(100); sizeCanvas(); start(); };
-    poster.complete ? go() : (poster.addEventListener('load', go), poster.addEventListener('error', go));
-  } else {
-    loadFrames(0);
+    if (Math.abs(i - state.frame) < 2) { lastDrawn = -1; draw(); }
+    if (head >= START_AT || loaded === FRAME_COUNT) start();
   }
   // baixa os quadros que faltam, começando pelos mais próximos de `from`
   function loadFrames(from) {
+    if (phone) { loadPhoneFrames(from); return; }
     const missing = [];
-    for (let i = 0; i < FRAME_COUNT; i += frameStep) if (!frames[i]) missing.push(i);
+    for (let i = 0; i < FRAME_COUNT; i++) if (!frames[i]) missing.push(i);
     missing.sort((a, b) => Math.abs(a - from) - Math.abs(b - from));
     missing.forEach(i => {
       const img = new Image();
@@ -204,15 +201,14 @@
       img.onload = () => { (img.decode ? img.decode() : Promise.resolve()).catch(() => {}).then(finish); };
       img.onerror = finish;
       frames[i] = img;
-      img.src = framePath(i, phone ? 'l/' : '');
+      img.src = framePath(i);
     });
   }
   // quem pula a introdução não gasta dados com ela; os quadros já baixados ficam
   function pauseFrames() {
-    if (reduced) return;
-    cancelUpgrade();
-    if (loaded === FRAMES_TOTAL && frameStep === 1) return; // já está tudo aqui
+    if (reduced || loaded === FRAME_COUNT) return;
     framesPaused = true;
+    if (phone) { download.abort(); return; }
     for (let i = 0; i < FRAME_COUNT; i++) {
       const img = frames[i];
       if (done[i] || !img) continue;
@@ -226,46 +222,115 @@
     if (!framesPaused) return;
     framesPaused = false;
     loadFrames(from);
-    if (loaded === FRAMES_TOTAL) upgradeFrames();
   }
 
-  /* ---------- celular: troca da versão leve pela completa ----------
-     Começa só depois que a leve chegou inteira, então nunca atrasa a abertura. Os quadros
-     completos vão para uma lista à parte e entram todos de uma vez, com a câmera parada. */
-  let full = null, fullLoaded = 0;
-  function upgradeFrames() {
-    if (!phone || frameStep === 1 || full || framesPaused || !fastNetwork() || !roomyDevice()) return;
-    const set = full = new Array(FRAME_COUNT);
-    fullLoaded = 0;
+  /* ---------- celular: memória sob controle ----------
+     Os 726 quadros abertos passariam de 1 GB e o navegador poderia fechar a página. Aqui eles ficam
+     guardados comprimidos (blobs) e só uma janela em torno da posição fica aberta (ImageBitmap),
+     com mais folga no sentido em que a câmera anda. */
+  const OPEN_BYTES = 200e6;
+  const blobs = new Array(FRAME_COUNT);
+  const opening = new Set();
+  let stills = {};
+  let download = null;      // cancela os downloads do conjunto atual
+  let generation = 0;       // muda quando o celular gira e o conjunto é trocado
+  let travelDir = 1, away = false, windowAt = -1;
+  let bridge = null;        // último quadro do conjunto anterior, até o novo chegar
+
+  const openImage = blob => window.createImageBitmap ? createImageBitmap(blob) : new Promise((ok, fail) => {
+    const img = new Image();
+    img.onload = () => { URL.revokeObjectURL(img.src); ok(img); };
+    img.onerror = fail;
+    img.src = URL.createObjectURL(blob);
+  });
+  const closeImage = img => { if (img && img.close) img.close(); };
+
+  function loadPhoneFrames(from) {
+    const { signal } = download = new AbortController();
+    const queue = [];
+    for (let i = 0; i < FRAME_COUNT; i++) if (!done[i]) queue.push({ i, url: framePath(i) });
+    if (portrait) STILL_FRAMES.forEach(i => { if (!stills[i]) queue.push({ i: i - .5, still: i, url: stillPath(i) }); });
+    queue.sort((a, b) => Math.abs(a.i - from) - Math.abs(b.i - from));
+    // poucos downloads por vez, em ordem: em rede lenta, o próximo trecho chega primeiro
+    const worker = async () => {
+      while (queue.length && !signal.aborted) {
+        const job = queue.shift();
+        let blob = null;
+        try {
+          const res = await fetch(job.url, { signal });
+          if (res.ok) blob = await res.blob();
+        } catch (e) { /* falha de rede: o quadro vizinho cobre a falta */ }
+        if (signal.aborted) return;
+        if (job.still === undefined) { blobs[job.i] = blob; onFrameLoad(job.i); continue; }
+        const img = blob && await openImage(blob).catch(() => null);
+        if (signal.aborted) { closeImage(img); return; }
+        if (img) { stills[job.still] = img; lastDrawn = -1; draw(); }
+      }
+    };
+    for (let n = 0; n < 12; n++) worker();
+  }
+
+  function decodeWindow(force) {
+    const at = Math.round(state.frame);
+    if (!force && at === windowAt) return;
+    windowAt = at;
+    const room = Math.floor(OPEN_BYTES / ((portrait ? 540 : 1280) * 720 * 4) / (away ? 6 : 1));
+    const behind = Math.round(room * .2), ahead = room - behind;
+    const lo = at - (travelDir > 0 ? behind : ahead), hi = at + (travelDir > 0 ? ahead : behind);
     for (let i = 0; i < FRAME_COUNT; i++) {
-      const img = set[i] = new Image();
-      img.decoding = 'async';
-      const finish = () => {
-        if (full !== set) return;
-        fullLoaded++;
-        swapFrames();
-      };
-      img.onload = () => { (img.decode ? img.decode() : Promise.resolve()).catch(() => {}).then(finish); };
-      img.onerror = () => { if (full === set) cancelUpgrade(); }; // falhou: segue com a leve
-      img.src = framePath(i, 'm/');
+      if (frames[i] && (i < lo || i > hi)) { closeImage(frames[i]); frames[i] = undefined; }
+    }
+    for (let d = 0; d <= ahead && opening.size < 6; d++) {
+      for (const i of d ? [at + d * travelDir, at - d * travelDir] : [at]) {
+        if (i < lo || i > hi || !blobs[i] || frames[i] || opening.has(i) || opening.size >= 6) continue;
+        opening.add(i);
+        const gen = generation;
+        openImage(blobs[i]).catch(() => null).then(img => {
+          if (gen !== generation) { closeImage(img); return; }
+          opening.delete(i);
+          if (img) frames[i] = img; else blobs[i] = null;
+          if (Math.abs(i - state.frame) < 2) { lastDrawn = -1; draw(); }
+          decodeWindow(true);
+        });
+      }
     }
   }
-  function swapFrames() {
-    if (!full || fullLoaded < FRAME_COUNT || animating) return;
-    frames = full;
-    full = null;
-    frameStep = 1;
-    done.fill(1);
+  // os primeiros quadros do trecho já estão abertos?
+  const windowReady = (a, b) => {
+    const dir = b < a ? -1 : 1;
+    for (let k = a, n = 0; n < 16 && k !== b + dir; k += dir, n++) if (blobs[k] && !frames[k]) return false;
+    return true;
+  };
+
+  // o celular girou: troca o recorte vertical pelo quadro inteiro, ou o contrário
+  let lastWidth = window.innerWidth;
+  function checkRotation() {
+    if (!phone || reduced || window.innerWidth === lastWidth) return; // o teclado só muda a altura
+    lastWidth = window.innerWidth;
+    if (fitsPortrait() === portrait) return;
+    portrait = !portrait;
+    if (download) download.abort();
+    generation++;
+    opening.clear();
+    const keep = nearestLoaded(Math.round(state.frame));
+    if (bridge !== keep) closeImage(bridge);
+    bridge = keep || bridge;
+    frames.forEach((img, i) => { if (img !== bridge) closeImage(img); frames[i] = undefined; });
+    Object.values(stills).forEach(closeImage);
+    stills = {};
+    blobs.fill(undefined);
+    done.fill(0);
+    loaded = head = 0;
     lastDrawn = -1;
-    draw();
+    if (!framesPaused) loadFrames(Math.round(state.frame));
   }
-  function cancelUpgrade() {
-    const set = full;
-    full = null;
-    if (set) set.forEach(img => {
-      img.onload = img.onerror = null;
-      if (!img.complete) img.src = ''; // aborta o download em andamento
-    });
+
+  if (reduced) {
+    // movimento reduzido: só o poster estático, sem baixar a sequência
+    const go = () => { setPct(100); sizeCanvas(); start(); };
+    poster.complete ? go() : (poster.addEventListener('load', go), poster.addEventListener('error', go));
+  } else {
+    loadFrames(0);
   }
   setTimeout(() => start(), 9000); // não prende o visitante em conexões lentas
 
@@ -274,7 +339,7 @@
   let resizeRaf = 0;
   window.addEventListener('resize', () => {
     cancelAnimationFrame(resizeRaf);
-    resizeRaf = requestAnimationFrame(sizeCanvas);
+    resizeRaf = requestAnimationFrame(() => { checkRotation(); sizeCanvas(); });
   });
 
   /* ---------- split de títulos em linhas ---------- */
@@ -347,7 +412,7 @@
     const STOP_FRAMES = [0, 108, 242, 362, 484, 576, FRAME_COUNT - 2];
     const frameAt = y => Math.round(Math.max(0, Math.min(1, (y - jTop()) / jLen())) * (FRAME_COUNT - 1));
     // o trecho até a próxima parada já está todo carregado?
-    const segReady = (a, b) => { for (let k = Math.floor(Math.min(a, b) / frameStep) * frameStep; k <= Math.max(a, b); k += frameStep) if (!done[k]) return false; return true; };
+    const segReady = (a, b) => { for (let k = Math.min(a, b); k <= Math.max(a, b); k++) if (!done[k]) return false; return !phone || windowReady(a, b); };
     const stops = STOP_FRAMES.map(f => f / (FRAME_COUNT - 1));
     const chapters = [...document.querySelectorAll('.chapter')].map(el => ({
       el, stop: parseInt(el.dataset.stop, 10), right: el.classList.contains('chapter--right')
@@ -404,10 +469,9 @@
     });
 
     let moveId = 0; // cada movimento novo cancela a espera do anterior
-    let lastInput = 0, idleTimer = 0, safety = 0, lastDir = 1;
+    let animating = false, lastInput = 0, idleTimer = 0, safety = 0, lastDir = 1;
     function arrive() {
       animating = false;
-      swapFrames();
       const y = window.scrollY;
       const i = stops.findIndex((_, k) => Math.abs(stopY(k) - y) < 6);
       if (i > -1) showChapter(i);
@@ -416,6 +480,8 @@
       i = Math.max(0, Math.min(stops.length - 1, i));
       const from = window.scrollY, to = stopY(i);
       resumeFrames(frameAt(from));
+      travelDir = to < from ? -1 : 1;
+      if (phone && !reduced) decodeWindow(true);
       if (Math.abs(to - from) < 2) { showChapter(i); return; }
       animating = true;
       const id = ++moveId;
@@ -447,7 +513,7 @@
       animating = true;
       showChapter(-1);
       lenis.scrollTo(services.offsetTop, { duration: reduced ? 0 : 1.2, immediate: reduced, lock: true, force: true,
-        onComplete: () => { animating = false; swapFrames(); } });
+        onComplete: () => { animating = false; } });
       clearTimeout(safety);
       safety = setTimeout(() => { animating = false; }, (reduced ? 0 : 1200) + 400);
       if (reduced) animating = false;
@@ -556,8 +622,8 @@
     const waf = document.querySelector('.wa-float');
     ScrollTrigger.create({
       trigger: '#servicos', start: 'top 80px',
-      onEnter: () => { nav.classList.add('is-solid'); waf.classList.add('is-on'); },
-      onLeaveBack: () => { nav.classList.remove('is-solid'); waf.classList.remove('is-on'); }
+      onEnter: () => { away = true; if (phone && !reduced) decodeWindow(true); nav.classList.add('is-solid'); waf.classList.add('is-on'); },
+      onLeaveBack: () => { away = false; if (phone && !reduced) decodeWindow(true); nav.classList.remove('is-solid'); waf.classList.remove('is-on'); }
     });
 
     /* ----- títulos em linhas ----- */
